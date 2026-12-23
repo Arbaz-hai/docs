@@ -361,6 +361,17 @@ const currentTime = time.Now()
 
 {{% /tab %}}
 
+{{% tab "Python" %}}
+
+```python
+from datetime import datetime, timezone
+
+# Don't read the wall-clock time inside a workflow.
+current_time = datetime.now(timezone.utc)
+```
+
+{{% /tab %}}
+
 {{< /tabpane >}}
 
 Do this:
@@ -403,6 +414,15 @@ const randomString = yield context.callActivity(getRandomString);
 
 ```go
 const currentTime = ctx.CurrentUTCDateTime()
+```
+
+{{% /tab %}}
+
+{{% tab "Python" %}}
+
+```python
+# Use the workflow's replay-safe clock.
+current_time = ctx.current_utc_datetime
 ```
 
 {{% /tab %}}
@@ -468,6 +488,19 @@ resp, err := http.Get("http://example.com/api/data")
 
 {{% /tab %}}
 
+{{% tab "Python" %}}
+
+```python
+import os
+from urllib.request import urlopen
+
+# Don't read environment variables or make network calls inside a workflow.
+url = os.environ["DATA_URL"]
+with urlopen(url) as response:
+    data = response.read().decode("utf-8")
+```
+
+{{% /tab %}}
 
 {{< /tabpane >}}
 
@@ -515,6 +548,17 @@ err := ctx.CallActivity(MakeHttpCallActivity, workflow.ActivityInput("https://ex
 ```
 
 {{% /tab %}}
+
+{{% tab "Python" %}}
+
+```python
+# Take configuration from workflow input, and perform I/O in a registered activity.
+url = workflow_input["url"]
+data = yield ctx.call_activity(fetch_data, input=url)
+```
+
+{{% /tab %}}
+
 {{< /tabpane >}}
 
 
@@ -568,7 +612,16 @@ err := ctx.CreateTimer(time.Second).Await(nil)
 
 {{% /tab %}}
 
+{{% tab "Python" %}}
 
+```python
+from threading import Thread
+
+# Don't schedule workflow tasks from a background thread.
+Thread(target=lambda: ctx.call_activity(do_something)).start()
+```
+
+{{% /tab %}}
 
 {{< /tabpane >}}
 
@@ -608,6 +661,18 @@ Since the Node.js runtime doesn't guarantee that asynchronous functions are dete
 // Do this!
 task := ctx.CallActivity(DoSomething)
 task.Await(nil)
+```
+
+{{% /tab %}}
+
+{{% tab "Python" %}}
+
+```python
+from datetime import timedelta
+
+# Yield SDK tasks from the workflow generator.
+yield ctx.call_activity(do_something)
+yield ctx.create_timer(timedelta(seconds=5))
 ```
 
 {{% /tab %}}
