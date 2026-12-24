@@ -7,13 +7,15 @@ aliases:
   - "/operations/components/setup-state-store/supported-state-stores/setup-redis/"
 ---
 
+## Transaction limitations
+
+{{% alert title="Limitations" color="warning" %}}
+If a Redis command fails during transaction execution, other commands in the transaction can still succeed. Their changes are not rolled back. Do not use Redis as a production actor state store, including for workflows. For more information, see [Redis transaction rollback limitations](https://redis.io/docs/latest/develop/using-commands/transactions/#what-about-rollbacks).
+{{% /alert %}}
+
 ## Component format
 
 To setup Redis state store create a component of type `state.redis`. See [this guide]({{% ref "howto-get-save-state.md#step-1-setup-a-state-store" %}}) on how to create and apply a state store configuration.
-
-{{% alert title="Limitations" color="warning" %}}
-Before using Redis and the Transactions API, make sure you're familiar with [Redis limitations regarding transactions](https://redis.io/docs/interact/transactions/#what-about-rollbacks).
-{{% /alert %}}
 
 ```yaml
 apiVersion: dapr.io/v1alpha1
@@ -98,7 +100,7 @@ The above example uses secrets as plain strings. It is recommended to use a secr
 {{% /alert %}}
 
 
-If you wish to use Redis as an actor store, append the following to the yaml.
+For local development and testing, you can configure Redis as an actor state store by appending the following to the YAML. See [transaction limitations](#transaction-limitations) before doing so.
 
 ```yaml
   - name: actorStateStore

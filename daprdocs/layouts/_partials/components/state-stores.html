@@ -60,6 +60,9 @@
         <td align="center">
             {{ if (and .features.transactions .features.etag) }}
             <span role="img" aria-label="Actors: Supported">✅</span>
+            {{ if eq .link "setup-redis" }}
+            <a href="/reference/components-reference/supported-state-stores/setup-redis/#transaction-limitations" aria-label="Actors: Supported, not recommended for production with Redis">*</a>
+            {{ end }}
             {{else}}
             <img src="/images/emptybox.png" alt="Actors: Not supported" aria-label="Actors: Not supported" />
             {{ end }}
@@ -67,6 +70,9 @@
         <td align="center">
             {{ if .features.workflow }}
             <span role="img" aria-label="Workflow: Supported">✅</span>
+            {{ if eq .link "setup-redis" }}
+            <a href="/reference/components-reference/supported-state-stores/setup-redis/#transaction-limitations" aria-label="Workflow: Supported, not recommended for production with Redis">*</a>
+            {{ end }}
             {{else}}
             <img src="/images/emptybox.png" alt="Workflow: Not supported" aria-label="Workflow: Not supported" />
             {{ end }}

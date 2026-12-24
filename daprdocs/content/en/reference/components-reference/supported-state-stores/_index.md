@@ -14,7 +14,9 @@ The following table lists state stores supported, at various levels, by the Dapr
 {{< partial "components/description.html" >}}
 
 {{% alert title="Note" color="primary" %}}
-State stores can be used for actors if it supports both transactional operations and ETag.
+State stores can be used for actors if they support both transactional operations and ETags.
+
+Redis (`state.redis`) supports both, but does not roll back successful operations when another operation fails during transaction execution. Do not use Redis as a production actor state store, including for workflows. An asterisk in the Redis row links to its [transaction limitations]({{% ref "setup-redis.md#transaction-limitations" %}}).
 {{% /alert %}}
 
 {{< partial "components/state-stores.html" >}}
