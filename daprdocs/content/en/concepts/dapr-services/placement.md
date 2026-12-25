@@ -9,7 +9,9 @@ description: "Overview of the Dapr Placement service"
 Starting with Dapr v1.19, actor placement can be served by the [Scheduler service]({{% ref scheduler %}}), enabled by the opt-in flag `global.scheduler.placement.enabled=true` (`false` by default). The standalone Placement service is planned for deprecation in Dapr v1.21, when the Scheduler serves actor placement by default.
 {{% /alert %}}
 
-The Dapr Placement service is used to calculate and distribute distributed hash tables for the location of [Dapr actors]({{% ref actors %}}) running in [self-hosted mode]({{% ref self-hosted %}}) or on [Kubernetes]({{% ref kubernetes %}}). Grouped by namespace, the hash tables map actor types to pods or processes so a Dapr application can communicate with the actor. Anytime a Dapr application activates a Dapr actor, the Placement service updates the hash tables with the latest actor location.
+The Dapr Placement service helps sidecars locate the host responsible for a [Dapr actor]({{% ref actors %}}) in [self-hosted mode]({{% ref self-hosted %}}) or on [Kubernetes]({{% ref kubernetes %}}). Actor hosts register the actor types they can serve. The Placement service calculates and distributes a placement table for each namespace. Sidecars use the table to determine the host for a given actor type and actor ID; it is not a list of individual active actor instances. The table changes when the registered actor hosts change, for example as application replicas start or stop.
+
+See [Actor placement service]({{% ref "actors-features-concepts#actor-placement-service" %}}) for the registration and routing process.
 
 ## Self-hosted mode
 
@@ -55,8 +57,9 @@ There is an [HTTP API `/placement/state` for Placement service]({{% ref placemen
 When deploying actors into different namespaces ({{% ref namespaced-actors %}}), it is recommended to disable the `metadata-enabled` if you want to prevent retrieving actors from all namespaces. The metadata endpoint is scoped to all namespaces.
 {{% /alert %}}
 
-### Usecase:
-The placement table API can be used to retrieve the current placement table, which contains all the actors registered across all namespaces. This is helpful for debugging and allowing tools to extract and present information about actors.
+### Use case
+
+The placement table API retrieves the current registered actor hosts and the actor types each host can serve, across namespaces. It is useful when diagnosing actor routing or changes in host membership. For example, if an application replica is missing from the response, check whether its sidecar has registered its actor types with Placement.
 
 ### HTTP Request
 
@@ -125,9 +128,7 @@ updatedAt | timestamp | Timestamp of the actor registered/updated.
 
 ## Disabling the Placement service
 
-
 The Placement service can be disabled with the following setting:
-
 
 ```
 global.actors.enabled=false
